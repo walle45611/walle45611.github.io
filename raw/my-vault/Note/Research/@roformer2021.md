@@ -1,41 +1,41 @@
 ---
-id: "roformer2021"
-type: "manuscript"
+id: roformer2021
+type: manuscript
 title: "RoFormer: Enhanced Transformer with Rotary Position Embedding"
 issued:
   date-parts:
     - - 2021
-URL: "https://arxiv.org/abs/2104.09864"
-language: "en"
+URL: https://arxiv.org/abs/2104.09864
+language: en
 author:
-  - family: "Su"
-    given: "Jianlin"
-  - family: "Lu"
-    given: "Yu"
-  - family: "Pan"
-    given: "Shengfeng"
-  - family: "Murtadha"
-    given: "Ahmed"
-  - family: "Wen"
-    given: "Bo"
-  - family: "Liu"
-    given: "Yunfeng"
+  - family: Su
+    given: Jianlin
+  - family: Lu
+    given: Yu
+  - family: Pan
+    given: Shengfeng
+  - family: Murtadha
+    given: Ahmed
+  - family: Wen
+    given: Bo
+  - family: Liu
+    given: Yunfeng
 year: "2021"
-dateCreated: "2026-10-08"
-reading-status: "to-read"
+dateCreated: 2026-10-08
+reading-status: to-read
 aliases:
   - "RoFormer: Enhanced Transformer with Rotary Position Embedding"
-  - "RoFormer - Enhanced Transformer with Rotary Position Embedding"
+  - RoFormer - Enhanced Transformer with Rotary Position Embedding
 tags:
-  - "literature_note"
+  - literature_note
 attachment:
   - "[[raw/my-vault/Assets/Note/Research/Papers/RoFormer - Enhanced Transformer with Rotary Position Embedding.pdf|PDF]]"
 blog: true
 blog_title: 從線性代數理解 RoPE 的旋轉矩陣與直和
-blog_date: '2026-12-04'
+blog_date: 2026-12-04
 blog_url: https://blog.walle4561.com/articles/posts/rope-rotation-direct-sum/
-blog_topic: 線性代數
-blog_tag: [RoPE, Transformer, 旋轉矩陣]
+blog_topic:
+blog_tag:
 ---
 # RoFormer: Enhanced Transformer with Rotary Position Embedding
 
@@ -45,13 +45,21 @@ blog_tag: [RoPE, Transformer, 旋轉矩陣]
 
 RoPE（Rotary Position Embedding）讓這兩組位置在打分時使用同一個旋轉 $R_1$。若 query、key 的內容向量分別為 $q,k$，兩組都算 $qR_1k^\top$；若 key 改在前面兩步，則算 $qR_2k^\top$。**這樣的好處是，一個 head 可以在序列的不同地方重複使用它學到的相對位置規律。** 模型仍能依內容給出不同分數，因為 $q$ 和 $k$ 是從內容投影出來的。[RoFormer，§3.2](https://arxiv.org/abs/2104.09864)
 
-**用兩個 token 比較兩種做法。** 假設詞 A 查詢前一個詞 B，兩者的內容向量都是 $(1,0)$，並取 $W_Q=W_K=I_2$，只看未縮放的內積。把同一對詞從位置 $(1,0)$ 平移到 $(2,1)$，兩次都是「往前看一步」。
+**用兩個 token 比較兩種做法。** 假設詞 A 查詢前一個詞 B，兩者的內容向量都是 $(1,0)$，並取 $W_Q=W_K=I_2$，先看 query 和 key 的內積 $qk^\top$。標準 attention 接著會把內積除以 $\sqrt{d_k}$，其中 $d_k$ 是 key 的維度，最後才用 softmax 算出權重。這個例子是二維，所以下表列的是除以 $\sqrt{2}$ 之前的數字。把同一對詞從位置 $(1,0)$ 平移到 $(2,1)$，兩次都是「往前看一步」。
 
-在 *Attention Is All You Need* 的第一對正弦、餘弦座標中，$PE_p=(\sin p,\cos p)$，角度以弧度計。把位置加進詞向量後，位置 0、1、2 的表示依序約為 $(1,1)$、$(1.8415,0.5403)$、$(1.9093,-0.4161)$。RoPE 也取每步 1 弧度，但它會旋轉 $(1,0)$，三個位置的表示依序為 $(1,0)$、$(\cos1,\sin1)$、$(\cos2,\sin2)$。
+在 *Attention Is All You Need* 的第一對正弦、餘弦座標中，$PE_p=(\sin p,\cos p)$，角度以弧度計。把位置加進詞向量後，位置 0、1、2 的表示依序約為 $(1,1)$、$(1.8415,0.5403)$、$(1.9093,-0.4161)$。
 
-| 未縮放的 attention 分數 | A 在 1、B 在 0 | A 在 2、B 在 1 |
-|---|---|---|
-| 原始 Transformer：先加位置 | $1.8415(1)+0.5403(1)\approx2.382$ | $1.9093(1.8415)-0.4161(0.5403)\approx3.291$ |
+以位置 1 的 A 為例，詞向量是 $(1,0)$，位置編碼是 $(\sin 1,\cos 1)\approx(0.8415,0.5403)$。兩者逐項相加：
+$$
+(1,0)+(\sin 1,\cos 1)\approx(1+0.8415,\;0+0.5403)=(1.8415,\;0.5403).
+$$
+位置 0 的 B 則是 $(1,0)+(\sin 0,\cos 0)=(1,0)+(0,1)=(1,1)$。因此下面內積的第一項是 A 的第一個分量 $1.8415$ 乘上 B 的第一個分量 $1$。
+
+RoPE 也取每步 1 弧度，但它會旋轉 $(1,0)$，三個位置的表示依序為 $(1,0)$、$(\cos1,\sin1)$、$(\cos2,\sin2)$。
+
+| 內積（還沒有除以 $\sqrt{d_k}$）   | A 在 1、B 在 0                            | A 在 2、B 在 1                                    |
+| ------------------- | -------------------------------------- | ---------------------------------------------- |
+| 原始 Transformer：先加位置 | $1.8415\times 1+0.5403\times 1\approx2.382$      | $1.9093\times 1.8415-0.4161\times 0.5403\approx3.291$    |
 | RoPE：旋轉 query 和 key | $\cos1\cdot1+\sin1\cdot0\approx0.5403$ | $\cos2\cos1+\sin2\sin1=\cos(2-1)\approx0.5403$ |
 
 橫著看同一列：固定詞的內容、兩者一起移動，原始 Transformer 的加法仍會改變這組內積。RoPE 的兩個角度相減後都剩 1 弧度，因此同一個「前一步」在兩處給出相同分數。
@@ -96,7 +104,7 @@ $$
 
 ### 四維的區塊對角矩陣如何作用？
 
-![RoFormer 論文中的旋轉矩陣，每對座標對應一個二維區塊](../../Assets/Note/Research/RoFormer/rope-block-diagonal.png)
+![[Assets/Note/Research/RoFormer/rope-block-diagonal.png|RoFormer 論文中的旋轉矩陣，每對座標對應一個二維區塊]]
 
 上圖擷取自 [RoFormer 原論文](https://arxiv.org/abs/2104.09864)。沿著主對角線讀，每個區塊只混合一對座標。用本文的行向量記法，令 $q=q_1\oplus q_2$，其中 $q_1=(a,b)$、$q_2=(c,d)$。取兩個平面的旋轉區塊 $A=B(p\theta_1)$、$C=B(p\theta_2)$，則
 
@@ -254,7 +262,7 @@ $$
 
 ## 相隔越遠，旋轉如何影響內積的上界？
 
-![圖 2：相對距離與位置相關的上界因子](../../Assets/Note/Research/RoFormer/distance.png)
+![[Assets/Note/Research/RoFormer/distance.png|圖 2：相對距離與位置相關的上界因子]]
 
 圖 2 的橫軸是兩個 token 相隔的步數，縱軸是內積上界中由位置決定的因子。距離增加時，各二維區塊以不同速度旋轉，對應的方向會部分抵消。在圖示範圍內，曲線整體往下，中間也有回升。單一 query 實際分給哪個 key 較多權重，還要看內容向量與其他可見 key 的分數。[RoFormer §3.4.3，圖 2](https://arxiv.org/pdf/2104.09864#page=8)
 
@@ -262,23 +270,23 @@ $$
 
 ### 預訓練：相同步數下，loss 有什麼差別？
 
-![圖 3：RoFormer 與 BERT 的 MLM loss，以及 Performer 有無 RoPE 的 LM loss](../../Assets/Note/Research/RoFormer/loss.png)
+![[Assets/Note/Research/RoFormer/loss.png|圖 3：RoFormer 與 BERT 的 MLM loss，以及 Performer 有無 RoPE 的 LM loss]]
 
 橫軸以千次訓練步數為單位。左圖比較 RoFormer 與 BERT 的遮罩語言模型損失（MLM loss）；右圖比較 Performer 加入與未加入 RoPE 的語言模型損失（LM loss）。兩張圖中，藍線在大部分相同步數下都低於橘線。這表示在這兩組設定中，使用 RoPE 的模型能用較少步數達到相近的訓練損失。[原論文圖 3](https://arxiv.org/pdf/2104.09864#page=10)
 
 ### 翻譯與語言理解：下游任務有多少改善？
 
-![表 1：WMT 2014 英翻德的 BLEU](../../Assets/Note/Research/RoFormer/bleu.png)
+![[Assets/Note/Research/RoFormer/bleu.png|表 1：WMT 2014 英翻德的 BLEU]]
 
 在 WMT 2014 英翻德測試集上，Transformer-base 為 **27.3 BLEU**，RoFormer 為 **27.5 BLEU**，增加 **0.2 BLEU**。[原論文表 1](https://arxiv.org/pdf/2104.09864#page=9)
 
-![表 2：BERT 與 RoFormer 在六項 GLUE 任務的比較](../../Assets/Note/Research/RoFormer/glue.png)
+![[Assets/Note/Research/RoFormer/glue.png|表 2：BERT 與 RoFormer 在六項 GLUE 任務的比較]]
 
 GLUE 的結果依任務而異。RoFormer 在 MRPC、STS-B、QQP 較高，其中 QQP 的 F1 從 **71.2 升至 86.4**；在 SST-2、QNLI、MNLI 較低，例如 QNLI 的準確率從 **90.5 降至 88.0**。這也說明為什麼要把預訓練 loss 和下游指標分開看。[原論文表 2](https://arxiv.org/pdf/2104.09864#page=10)
 
 ### 中文法律案例比對：保留更長的輸入有幫助嗎？
 
-![表 5：CAIL2019-SCM 的驗證集與測試集準確率](../../Assets/Note/Research/RoFormer/cail.png)
+![[Assets/Note/Research/RoFormer/cail.png|表 5：CAIL2019-SCM 的驗證集與測試集準確率]]
 
 在 CAIL2019-SCM，先固定最大輸入長度為 512，BERT、WoBERT、RoFormer 的測試準確率分別為 **67.77%、68.10%、68.29%**。再看 RoFormer 自身，把最大長度從 512 提高到 1024，驗證準確率從 **64.13% 升至 66.07%**，測試準確率從 **68.29% 升至 69.79%**（增加 **1.50 個百分點**）。第二個比較同時改變了可讀取的文本長度，因此這 1.50 個百分點衡量的是兩種長度設定的差異。[原論文表 5](https://arxiv.org/pdf/2104.09864#page=12)
 

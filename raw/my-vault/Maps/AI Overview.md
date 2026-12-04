@@ -44,6 +44,7 @@
 ### LLMs and Long Contexts
 
 [[@lostmiddlehow2024|Lost in the Middle: How Language Models Use Long Contexts]]
+[[@raglongcontext2024|Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach]]
 
 ### Agents and Memory Systems
 

@@ -292,6 +292,6 @@ GLUE 的結果依任務而異。RoFormer 在 MRPC、STS-B、QQP 較高，其中 
 
 ## 訓練好的模型真的會用這些旋轉嗎？
 
-不同二維區塊每步轉動的角度不同。高頻區塊前進一個 token 就會明顯改變方向，讓 head 容易區分相鄰的位移；低頻區塊在相同步數內轉得較少，內容向量在這些分量上的對齊可以維持得較久。
+RoPE 的每個二維區塊轉速不同。轉得快的區塊，每往後一個 token 角度就差很多，適合分辨「前一個」和「前兩個」這種近距離的位置。轉得慢的區塊，隔了好幾個 token 角度也差不多，所以比較不受位置影響，適合拿來比對內容。
 
-Barbero 等人分析訓練好的 Gemma 7B，觀察到部分 attention head 利用最高頻率形成穩定的位置模式。模型整體更偏好使用低頻分量；作者推測這和保留語意資訊有關。這也說明為什麼「距離越遠，attention 一定越小」不足以解釋 RoPE：旋轉有週期，實際分數還取決於內容向量如何對齊。[*Round and Round We Go! What makes Rotary Positional Encodings useful?*](https://arxiv.org/abs/2410.06205)
+[*Round and Round We Go!*](https://arxiv.org/abs/2410.06205) 這篇論文的作者有發現，Gemma 7B 裡有些 head 專門用轉得最快的區塊來抓位置；但整體來說，模型更常用轉得慢的區塊，作者推測是拿來存語意。另外，旋轉轉一圈會回到原點，所以「距離越遠，attention 越小」這個說法並不精確，分數高低還是要看 query 和 key 的內容。[*Round and Round We Go! What makes Rotary Positional Encodings useful?*](https://arxiv.org/abs/2410.06205)

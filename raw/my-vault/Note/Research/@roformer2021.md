@@ -296,7 +296,7 @@ RoPE 的每個二維區塊轉速不同。轉得快的區塊，每往後一個 to
 
 **原本的解釋（RoFormer）：** RoPE 有用，是因為距離越遠 attention 越小，模型自然比較注意附近的詞。
 
-**[*Round and Round We Go!*](https://arxiv.org/abs/2410.06205) 的反駁：** 作者去看 Gemma 7B 實際怎麼用 RoPE，發現不是這樣：
+**[*Round and Round We Go!*](https://arxiv.org/abs/2410.06205) 的觀點：** 作者去看 Gemma 7B 實際怎麼用 RoPE，發現不是這樣：
 
 1. 旋轉會繞圈，遠的詞照樣可以拿高分，「越遠越小」並不成立。
 2. 模型真正利用的是不同轉速的分工：
